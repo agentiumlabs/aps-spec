@@ -1,0 +1,189 @@
+## Agent with multiple capabilities.
+
+aps_version: "0.1"
+
+agent:
+  id: "@dataops/data-toolkit"
+  version: "3.0.0"
+  name: "Data Toolkit"
+  description: "A multi-purpose data agent that can analyze, transform, validate, and summarize datasets."
+  category: "business/data-analysis"
+  tags: ["data", "etl", "validation", "analysis", "transformation"]
+
+capabilities:
+  - id: "analyze"
+    type: "data_analysis"
+    description: "Analyze a dataset and produce statistical insights."
+    interface:
+      input_schema:
+        type: "object"
+        properties:
+          data:
+            type: "array"
+            items:
+              type: "object"
+            description: "Array of data records"
+          question:
+            type: "string"
+            description: "The analysis question to answer"
+        required: ["data", "question"]
+      output_schema:
+        type: "object"
+        properties:
+          answer:
+            type: "string"
+          statistics:
+            type: "object"
+          charts:
+            type: "array"
+            items:
+              type: "object"
+
+  - id: "transform"
+    type: "transformation"
+    description: "Transform data from one format to another."
+    interface:
+      input_schema:
+        type: "object"
+        properties:
+          data:
+            type: "array"
+            items:
+              type: "object"
+          target_format:
+            type: "string"
+            enum: ["csv", "json", "parquet", "sql"]
+          transformations:
+            type: "array"
+            items:
+              type: "object"
+              properties:
+                operation:
+                  type: "string"
+                column:
+                  type: "string"
+        required: ["data", "target_format"]
+      output_schema:
+        type: "object"
+        properties:
+          transformed_data:
+            type: "string"
+          record_count:
+            type: "integer"
+
+  - id: "validate"
+    type: "validation"
+    description: "Validate data against a set of rules and constraints."
+    interface:
+      input_schema:
+        type: "object"
+        properties:
+          data:
+            type: "array"
+            items:
+              type: "object"
+          rules:
+            type: "array"
+            items:
+              type: "object"
+              properties:
+                field:
+                  type: "string"
+                constraint:
+                  type: "string"
+        required: ["data", "rules"]
+      output_schema:
+        type: "object"
+        properties:
+          valid:
+            type: "boolean"
+          errors:
+            type: "array"
+            items:
+              type: "object"
+              properties:
+                row:
+                  type: "integer"
+                field:
+                  type: "string"
+                message:
+                  type: "string"
+
+  - id: "summarize"
+    type: "summarization"
+    description: "Generate a human-readable summary of a dataset."
+    interface:
+      input_schema:
+        type: "object"
+        properties:
+          data:
+            type: "array"
+            items:
+              type: "object"
+          detail_level:
+            type: "string"
+            enum: ["brief", "standard", "detailed"]
+            default: "standard"
+        required: ["data"]
+      output_schema:
+        type: "object"
+        properties:
+          summary:
+            type: "string"
+          highlights:
+            type: "array"
+            items:
+              type: "string"
+
+runtime:
+  engine: "python"
+  entrypoint: "agent/main.py"
+  python_version: "3.12"
+  resources:
+    cpu: "4"
+    memory: "8Gi"
+    gpu: false
+  timeout_seconds: 600
+
+pricing:
+  model: "per_execution"
+  price_cents: 10
+  currency: "usd"
+  trial_runs: 3
+
+security:
+  network_access: []
+  sandboxed: true
+  data_retention: "session"
+  pii_handling: "anonymized"
+
+testing:
+  fixtures:
+    - name: "basic analysis"
+      input:
+        data:
+          - name: "Alice"
+            score: 95
+          - name: "Bob"
+            score: 87
+        question: "What is the average score?"
+      expected_output_contains: ["answer"]
+      max_duration_seconds: 30
+    - name: "data validation"
+      input:
+        data:
+          - email: "valid@example.com"
+          - email: "invalid-email"
+        rules:
+          - field: "email"
+            constraint: "email_format"
+      expected_output_contains: ["valid", "errors"]
+      max_duration_seconds: 15
+
+protocols:
+  a2a: true
+  rest: true
+
+metadata:
+  authors: ["team@dataops.io"]
+  license: "MIT"

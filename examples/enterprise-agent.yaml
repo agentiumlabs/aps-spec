@@ -1,0 +1,151 @@
+## Full enterprise configuration with all fields populated.
+
+aps_version: "0.1"
+
+agent:
+  id: "@enterprise/compliance-auditor"
+  version: "4.2.1"
+  name: "Compliance Auditor"
+  description: "Enterprise-grade compliance auditing agent that analyzes codebases, configurations, and documentation against regulatory frameworks including SOC 2, GDPR, and HIPAA."
+  category: "enterprise/compliance"
+  tags: ["compliance", "audit", "security", "enterprise", "soc2", "gdpr"]
+  icon: "assets/icon.png"
+  homepage: "https://enterprise.example.com/compliance-auditor"
+
+capabilities:
+  - id: "audit-code"
+    type: "code_review"
+    description: "Audit source code for compliance violations and security vulnerabilities."
+    interface:
+      input_schema:
+        type: "object"
+        properties:
+          repository_url:
+            type: "string"
+            format: "uri"
+            description: "URL to the repository to audit"
+          framework:
+            type: "string"
+            enum: ["soc2", "gdpr", "hipaa", "pci-dss", "iso27001"]
+            description: "Compliance framework to audit against"
+          severity_threshold:
+            type: "string"
+            enum: ["critical", "high", "medium", "low"]
+            default: "medium"
+            description: "Minimum severity level to report"
+        required: ["repository_url", "framework"]
+      output_schema:
+        type: "object"
+        properties:
+          findings:
+            type: "array"
+            items:
+              type: "object"
+              properties:
+                id:
+                  type: "string"
+                severity:
+                  type: "string"
+                title:
+                  type: "string"
+                description:
+                  type: "string"
+                file:
+                  type: "string"
+                line:
+                  type: "integer"
+                remediation:
+                  type: "string"
+          compliance_score:
+            type: "number"
+            minimum: 0
+            maximum: 100
+          report_url:
+            type: "string"
+            format: "uri"
+
+  - id: "audit-config"
+    type: "validation"
+    description: "Validate infrastructure configurations against compliance requirements."
+    interface:
+      input_schema:
+        type: "object"
+        properties:
+          config:
+            type: "object"
+            description: "The configuration object to audit"
+          framework:
+            type: "string"
+            enum: ["soc2", "gdpr", "hipaa", "pci-dss", "iso27001"]
+        required: ["config", "framework"]
+      output_schema:
+        type: "object"
+        properties:
+          compliant:
+            type: "boolean"
+          violations:
+            type: "array"
+            items:
+              type: "object"
+              properties:
+                rule:
+                  type: "string"
+                description:
+                  type: "string"
+                severity:
+                  type: "string"
+
+runtime:
+  engine: "docker"
+  entrypoint: "agent/main.py"
+  dockerfile: "Dockerfile"
+  resources:
+    cpu: "4"
+    memory: "16Gi"
+    gpu: false
+  timeout_seconds: 3600
+
+pricing:
+  model: "subscription"
+  price_cents: 9999
+  currency: "usd"
+  trial_runs: 1
+
+security:
+  network_access:
+    - "api.openai.com"
+    - "api.anthropic.com"
+    - "github.com"
+    - "api.github.com"
+  sandboxed: true
+  data_retention: "persistent"
+  pii_handling: "encrypted"
+
+testing:
+  fixtures:
+    - name: "basic code audit"
+      input:
+        repository_url: "https://github.com/example/sample-app"
+        framework: "soc2"
+      expected_output_contains: ["findings", "compliance_score"]
+      max_duration_seconds: 120
+    - name: "config validation"
+      input:
+        config:
+          encryption_at_rest: true
+          mfa_enabled: false
+          log_retention_days: 30
+        framework: "gdpr"
+      expected_output_contains: ["compliant", "violations"]
+      max_duration_seconds: 30
+
+protocols:
+  a2a: true
+  mcp: true
+  rest: true
+
+metadata:
+  authors: ["security@enterprise.example.com", "compliance@enterprise.example.com"]
+  license: "Proprietary"
+  repository: "https://github.com/enterprise/compliance-auditor"
+  documentation: "https://docs.enterprise.example.com/compliance-auditor"

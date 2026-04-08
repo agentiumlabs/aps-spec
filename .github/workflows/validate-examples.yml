@@ -1,0 +1,37 @@
+name: Validate Examples
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "examples/**"
+      - "schemas/**"
+      - "tools/**"
+  pull_request:
+    branches: [main]
+    paths:
+      - "examples/**"
+      - "schemas/**"
+      - "tools/**"
+
+jobs:
+  validate:
+    name: Validate APS Examples
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Install dependencies
+        working-directory: tools
+        run: npm install
+
+      - name: Validate all examples
+        working-directory: tools
+        run: npx tsx validate.ts ../examples/*.yaml

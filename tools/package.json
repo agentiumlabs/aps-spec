@@ -1,0 +1,30 @@
+{
+  "name": "aps-validate",
+  "version": "0.1.0",
+  "description": "CLI validator for APS (Agent Packaging Standard) agent.yaml manifests.",
+  "type": "module",
+  "bin": {
+    "aps-validate": "./dist/validate.js"
+  },
+  "scripts": {
+    "build": "tsc",
+    "validate": "tsx validate.ts"
+  },
+  "keywords": [
+    "aps",
+    "agent",
+    "validation",
+    "schema"
+  ],
+  "license": "Apache-2.0",
+  "dependencies": {
+    "ajv": "^8.17.0",
+    "ajv-formats": "^3.0.0",
+    "yaml": "^2.6.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.7.0"
+  }
+}

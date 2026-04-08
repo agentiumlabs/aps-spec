@@ -1,0 +1,89 @@
+## Agent exposing tools via Model Context Protocol (MCP).
+
+aps_version: "0.1"
+
+agent:
+  id: "@toolbox/web-search"
+  version: "1.0.0"
+  name: "Web Search Tool"
+  description: "An MCP-compatible search agent that provides web search capabilities to language models as tools."
+  category: "utility/search"
+  tags: ["search", "mcp", "tools", "web"]
+
+capabilities:
+  - id: "search"
+    type: "search"
+    description: "Search the web and return relevant results with snippets."
+    interface:
+      input_schema:
+        type: "object"
+        properties:
+          query:
+            type: "string"
+            description: "The search query"
+          max_results:
+            type: "integer"
+            minimum: 1
+            maximum: 20
+            default: 5
+            description: "Maximum number of results to return"
+          language:
+            type: "string"
+            default: "en"
+            description: "Preferred result language"
+        required: ["query"]
+      output_schema:
+        type: "object"
+        properties:
+          results:
+            type: "array"
+            items:
+              type: "object"
+              properties:
+                title:
+                  type: "string"
+                url:
+                  type: "string"
+                  format: "uri"
+                snippet:
+                  type: "string"
+          total_results:
+            type: "integer"
+
+runtime:
+  engine: "typescript"
+  entrypoint: "src/server.ts"
+  node_version: "20"
+  resources:
+    cpu: "1"
+    memory: "512Mi"
+    gpu: false
+  timeout_seconds: 30
+
+pricing:
+  model: "per_execution"
+  price_cents: 1
+  currency: "usd"
+  trial_runs: 20
+
+security:
+  network_access: ["api.search-provider.com"]
+  sandboxed: true
+  data_retention: "none"
+  pii_handling: "none"
+
+testing:
+  fixtures:
+    - name: "basic search"
+      input:
+        query: "agent packaging standard"
+        max_results: 3
+      expected_output_contains: ["results"]
+      max_duration_seconds: 10
+
+protocols:
+  mcp: true
+
+metadata:
+  authors: ["team@toolbox.dev"]
+  license: "MIT"

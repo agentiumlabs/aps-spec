@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aps.agentium.space/schemas/capability.schema.json",
+  "title": "APS Capability Definition",
+  "description": "JSON Schema for validating APS v0.1 capability objects.",
+  "type": "object",
+  "required": ["id", "type", "description", "interface"],
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$",
+      "description": "Unique capability identifier within the agent. Must contain only lowercase alphanumeric characters and hyphens."
+    },
+    "type": {
+      "type": "string",
+      "enum": [
+        "text_generation",
+        "data_analysis",
+        "code_generation",
+        "code_review",
+        "image_generation",
+        "image_analysis",
+        "audio_processing",
+        "video_processing",
+        "search",
+        "summarization",
+        "translation",
+        "classification",
+        "extraction",
+        "transformation",
+        "validation",
+        "monitoring",
+        "workflow",
+        "automation",
+        "communication",
+        "custom"
+      ],
+      "description": "The capability type. Must be one of the defined APS capability types."
+    },
+    "description": {
+      "type": "string",
+      "maxLength": 500,
+      "description": "Human-readable description of what this capability does."
+    },
+    "interface": {
+      "type": "object",
+      "required": ["input_schema", "output_schema"],
+      "additionalProperties": false,
+      "properties": {
+        "input_schema": {
+          "type": "object",
+          "description": "A valid JSON Schema defining the expected input format. The top-level type should be \"object\"."
+        },
+        "output_schema": {
+          "type": "object",
+          "description": "A valid JSON Schema defining the expected output format. The top-level type should be \"object\"."
+        }
+      }
+    }
+  }
+}

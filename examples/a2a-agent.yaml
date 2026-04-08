@@ -1,0 +1,100 @@
+## Agent supporting Agent-to-Agent (A2A) protocol.
+
+aps_version: "0.1"
+
+agent:
+  id: "@orchestrator/task-planner"
+  version: "2.0.0"
+  name: "Task Planner"
+  description: "An A2A-compatible planning agent that breaks down complex tasks into subtasks and delegates them to other agents."
+  category: "productivity/workflow"
+  tags: ["planning", "a2a", "orchestration", "workflow"]
+
+capabilities:
+  - id: "plan"
+    type: "workflow"
+    description: "Break down a complex task into an ordered plan of subtasks."
+    interface:
+      input_schema:
+        type: "object"
+        properties:
+          task:
+            type: "string"
+            description: "Description of the complex task to plan"
+          constraints:
+            type: "array"
+            items:
+              type: "string"
+            description: "Constraints or requirements for the plan"
+          available_agents:
+            type: "array"
+            items:
+              type: "object"
+              properties:
+                id:
+                  type: "string"
+                capabilities:
+                  type: "array"
+                  items:
+                    type: "string"
+            description: "Available agents that can be delegated to"
+        required: ["task"]
+      output_schema:
+        type: "object"
+        properties:
+          plan:
+            type: "array"
+            items:
+              type: "object"
+              properties:
+                step:
+                  type: "integer"
+                description:
+                  type: "string"
+                assigned_agent:
+                  type: "string"
+                dependencies:
+                  type: "array"
+                  items:
+                    type: "integer"
+          estimated_duration_seconds:
+            type: "integer"
+
+runtime:
+  engine: "python"
+  entrypoint: "agent/planner.py"
+  python_version: "3.11"
+  resources:
+    cpu: "2"
+    memory: "4Gi"
+    gpu: false
+  timeout_seconds: 120
+
+pricing:
+  model: "per_execution"
+  price_cents: 8
+  currency: "usd"
+  trial_runs: 5
+
+security:
+  network_access: ["api.anthropic.com"]
+  sandboxed: true
+  data_retention: "session"
+  pii_handling: "none"
+
+testing:
+  fixtures:
+    - name: "simple planning"
+      input:
+        task: "Research a topic and write a report about it"
+      expected_output_contains: ["plan", "step"]
+      max_duration_seconds: 30
+
+protocols:
+  a2a: true
+  rest: true
+
+metadata:
+  authors: ["team@orchestrator.ai"]
+  license: "Apache-2.0"
+  repository: "https://github.com/orchestrator/task-planner"

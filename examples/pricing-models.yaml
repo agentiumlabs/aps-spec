@@ -1,0 +1,83 @@
+## Examples of all pricing model configurations.
+## NOTE: This file contains multiple YAML documents (separated by ---).
+## Each document is a standalone valid agent.yaml.
+
+## --- FREE MODEL ---
+## No charge for execution. Ideal for open-source or community agents.
+
+aps_version: "0.1"
+
+agent:
+  id: "@community/free-translator"
+  version: "1.0.0"
+  name: "Free Translator"
+  description: "A free, open-source translation agent supporting 50+ languages."
+  category: "utility/translation"
+  tags: ["translation", "free", "open-source"]
+
+capabilities:
+  - id: "translate"
+    type: "translation"
+    description: "Translate text between supported languages."
+    interface:
+      input_schema:
+        type: "object"
+        properties:
+          text:
+            type: "string"
+            description: "Text to translate"
+          source_language:
+            type: "string"
+            description: "Source language code (ISO 639-1)"
+          target_language:
+            type: "string"
+            description: "Target language code (ISO 639-1)"
+        required: ["text", "target_language"]
+      output_schema:
+        type: "object"
+        properties:
+          translated_text:
+            type: "string"
+          detected_language:
+            type: "string"
+
+runtime:
+  engine: "python"
+  entrypoint: "agent/translate.py"
+  python_version: "3.11"
+  resources:
+    cpu: "2"
+    memory: "4Gi"
+    gpu: true
+    gpu_type: "nvidia-t4"
+  timeout_seconds: 60
+
+pricing:
+  model: "free"
+
+security:
+  network_access: []
+  sandboxed: true
+  data_retention: "none"
+  pii_handling: "none"
+
+testing:
+  fixtures:
+    - name: "english to spanish"
+      input:
+        text: "Hello, world!"
+        target_language: "es"
+      expected_output_contains: ["translated_text"]
+      max_duration_seconds: 15
+
+metadata:
+  authors: ["community@example.com"]
+  license: "MIT"
+
+## --- PER-EXECUTION MODEL ---
+## See python-agent.yaml for a full per_execution example.
+## Key fields: model: "per_execution", price_cents, currency, trial_runs
+
+## --- SUBSCRIPTION MODEL ---
+## See enterprise-agent.yaml for a full subscription example.
+## Key fields: model: "subscription", price_cents (per period), currency, trial_runs

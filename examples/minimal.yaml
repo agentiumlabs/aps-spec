@@ -1,0 +1,40 @@
+## Minimal valid APS agent manifest.
+## This is the simplest possible agent.yaml that passes validation.
+
+aps_version: "0.1"
+
+agent:
+  id: "@example/hello-world"
+  version: "1.0.0"
+  name: "Hello World Agent"
+  description: "A minimal agent that echoes input back as output."
+  category: "utility/echo"
+
+capabilities:
+  - id: "echo"
+    type: "custom"
+    description: "Echoes the input message back to the caller."
+    interface:
+      input_schema:
+        type: "object"
+        properties:
+          message:
+            type: "string"
+            description: "The message to echo"
+        required: ["message"]
+      output_schema:
+        type: "object"
+        properties:
+          echo:
+            type: "string"
+            description: "The echoed message"
+
+runtime:
+  engine: "python"
+  entrypoint: "main.py"
+
+pricing:
+  model: "free"
+
+security:
+  sandboxed: true

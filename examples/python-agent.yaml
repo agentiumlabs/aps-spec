@@ -1,0 +1,86 @@
+## Python agent with tools and external API access.
+
+aps_version: "0.1"
+
+agent:
+  id: "@acme/sentiment-analyzer"
+  version: "2.1.0"
+  name: "Sentiment Analyzer"
+  description: "Analyzes text sentiment using NLP models. Returns sentiment scores, confidence levels, and key phrase extraction."
+  category: "business/data-analysis"
+  tags: ["nlp", "sentiment", "analysis", "text"]
+
+capabilities:
+  - id: "analyze-sentiment"
+    type: "data_analysis"
+    description: "Analyze the sentiment of the provided text and return a structured result."
+    interface:
+      input_schema:
+        type: "object"
+        properties:
+          text:
+            type: "string"
+            description: "The text to analyze for sentiment"
+            maxLength: 10000
+          language:
+            type: "string"
+            description: "ISO 639-1 language code"
+            default: "en"
+        required: ["text"]
+      output_schema:
+        type: "object"
+        properties:
+          sentiment:
+            type: "string"
+            enum: ["positive", "negative", "neutral", "mixed"]
+          confidence:
+            type: "number"
+            minimum: 0
+            maximum: 1
+          key_phrases:
+            type: "array"
+            items:
+              type: "string"
+
+runtime:
+  engine: "python"
+  entrypoint: "agent/main.py"
+  python_version: "3.11"
+  resources:
+    cpu: "2"
+    memory: "2Gi"
+    gpu: false
+  timeout_seconds: 120
+
+pricing:
+  model: "per_execution"
+  price_cents: 2
+  currency: "usd"
+  trial_runs: 10
+
+security:
+  network_access: ["api.openai.com"]
+  sandboxed: true
+  data_retention: "none"
+  pii_handling: "anonymized"
+
+testing:
+  fixtures:
+    - name: "positive sentiment"
+      input:
+        text: "I absolutely love this product! It exceeded all my expectations."
+      expected_output_contains: ["sentiment", "confidence"]
+      max_duration_seconds: 15
+    - name: "negative sentiment"
+      input:
+        text: "This was a terrible experience. I would not recommend it."
+      expected_output_contains: ["sentiment"]
+      max_duration_seconds: 15
+
+protocols:
+  rest: true
+
+metadata:
+  authors: ["nlp-team@acme.com"]
+  license: "MIT"
+  repository: "https://github.com/acme/sentiment-analyzer"

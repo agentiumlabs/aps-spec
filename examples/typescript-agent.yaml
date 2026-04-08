@@ -1,0 +1,96 @@
+## TypeScript agent for code review.
+
+aps_version: "0.1"
+
+agent:
+  id: "@devtools/code-reviewer"
+  version: "1.3.0"
+  name: "Code Reviewer"
+  description: "Automated code review agent that checks for bugs, security vulnerabilities, style violations, and suggests improvements."
+  category: "development/code-review"
+  tags: ["code-review", "security", "linting", "typescript"]
+
+capabilities:
+  - id: "review"
+    type: "code_review"
+    description: "Review source code and return findings with severity levels."
+    interface:
+      input_schema:
+        type: "object"
+        properties:
+          code:
+            type: "string"
+            description: "The source code to review"
+          language:
+            type: "string"
+            description: "Programming language of the code"
+          rules:
+            type: "array"
+            items:
+              type: "string"
+            description: "Specific rules to check (e.g., security, style, performance)"
+        required: ["code", "language"]
+      output_schema:
+        type: "object"
+        properties:
+          findings:
+            type: "array"
+            items:
+              type: "object"
+              properties:
+                line:
+                  type: "integer"
+                severity:
+                  type: "string"
+                  enum: ["error", "warning", "info"]
+                message:
+                  type: "string"
+                rule:
+                  type: "string"
+          summary:
+            type: "string"
+          score:
+            type: "integer"
+            minimum: 0
+            maximum: 100
+
+runtime:
+  engine: "typescript"
+  entrypoint: "src/index.ts"
+  node_version: "20"
+  resources:
+    cpu: "1"
+    memory: "1Gi"
+    gpu: false
+  timeout_seconds: 60
+
+pricing:
+  model: "per_execution"
+  price_cents: 3
+  currency: "usd"
+  trial_runs: 5
+
+security:
+  network_access: []
+  sandboxed: true
+  data_retention: "none"
+  pii_handling: "none"
+
+testing:
+  fixtures:
+    - name: "basic review"
+      input:
+        code: "function add(a, b) { return a + b; }"
+        language: "javascript"
+      expected_output_contains: ["findings", "summary"]
+      max_duration_seconds: 15
+
+protocols:
+  rest: true
+  mcp: true
+
+metadata:
+  authors: ["tools@devtools.io"]
+  license: "Apache-2.0"
+  repository: "https://github.com/devtools/code-reviewer"
+  documentation: "https://docs.devtools.io/code-reviewer"
